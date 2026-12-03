@@ -1,3 +1,7 @@
 
-fn common() {
+
+pub fn common() {
+    println!("Common");
 } 
+
+
