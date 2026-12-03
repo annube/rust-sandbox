@@ -1,0 +1,10 @@
+[package]
+name = "rust-sandbox"
+version = "0.1.0"
+edition = "2024"
+
+# Optional: Gemeinsame Abhängigkeiten für Experimente bei Bedarf ergänzen.
+# [dependencies]
+# anyhow = "1.0"
+# tokio = { version = "1", features = ["full"] }
+
