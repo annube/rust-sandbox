@@ -11,5 +11,3 @@ threadpool = "1.8.1"
 num_cpus = "1.17.0"
 # tokio = { version = "1", features = ["full"] }
 
-[registry]
-protocol = "sparse"
