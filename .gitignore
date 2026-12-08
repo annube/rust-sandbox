@@ -2,3 +2,4 @@
 Cargo.lock
 target/
 /src/bin/build_cpp/
+compile_commands.json
