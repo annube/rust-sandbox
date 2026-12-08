@@ -1,3 +1,4 @@
 *~
 Cargo.lock
 target/
+/src/bin/build_cpp/
