@@ -32,11 +32,33 @@ fn aufgabe_3 (a: i32, b: i32) {
     log_status(gross);
 }
 
+fn aufgabe_4(punkte: u32) {
+    let kategorie = if punkte < 50 {
+        "niedrig"
+    } else if punkte < 80 {
+        "mittel"
+    } else {
+        "hoch"
+    };
+
+
+    let bonus = {
+        match kategorie {
+            "niedrig" => 10,
+            "mittel" => 25,
+            "hoch" => 50,
+            _ => -1,
+        }
+    };
+
+    println!("Kategorie: {} Bonus: {}", kategorie, bonus);
+}
+
 
 fn main() {
     println!("{}", aufgabe_1());
     println!("{:?}", aufgabe_2());
     aufgabe_3(19, -4);
     aufgabe_3(1, 2);
-    
+    aufgabe_4(120);   
 }
