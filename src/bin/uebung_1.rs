@@ -55,10 +55,22 @@ fn aufgabe_4(punkte: u32) {
 }
 
 
+fn aufgabe_5() {
+    let mut n = 10;
+    let treffer = loop {
+        if n % 7 == 0 {
+            break n;
+        }
+        n += 1;
+    };
+    println!("Erster Treffer: {treffer}");
+}
+
 fn main() {
     println!("{}", aufgabe_1());
     println!("{:?}", aufgabe_2());
     aufgabe_3(19, -4);
     aufgabe_3(1, 2);
-    aufgabe_4(120);   
+    aufgabe_4(120);
+    aufgabe_5();
 }
