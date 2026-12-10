@@ -1,0 +1,21 @@
+error[E0277]: `Rc<i32>` cannot be sent between threads safely
+  --> tests/ui/catch_multithread_rc_usage.rs:8:19
+   |
+ 8 |       thread::spawn(move || {
+   |       ------------- ^------
+   |       |             |
+   |  _____|_____________within this `{closure@$DIR/tests/ui/catch_multithread_rc_usage.rs:8:19: 8:26}`
+   | |     |
+   | |     required by a bound introduced by this call
+ 9 | |         println!("{}", rc_data);
+10 | |     });
+   | |_____^ `Rc<i32>` cannot be sent between threads safely
+   |
+   = help: within `{closure@$DIR/tests/ui/catch_multithread_rc_usage.rs:8:19: 8:26}`, the trait `Send` is not implemented for `Rc<i32>`
+note: required because `rc_data` is used within this closure
+  --> tests/ui/catch_multithread_rc_usage.rs:9:24
+   |
+ 9 |         println!("{}", rc_data);
+   |                        ^^^^^^^
+note: required by a bound in `spawn`
+  --> library/std/src/thread/functions.rs:125:0
