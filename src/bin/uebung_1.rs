@@ -8,7 +8,7 @@ fn aufgabe_1() -> f64 {
 }
 
 fn aufgabe_2 () -> [i32; 6] {
-    const MAX_PUNKTE: u32 = 100;
+    const MAX_PUNKTE: u32 = 100; // sollte außerhalb der funktion deklariert werden
     let mut messwerte: [i32; 6] = [-1; 6];
     messwerte[2] = MAX_PUNKTE as i32;
     return messwerte;
@@ -23,7 +23,7 @@ fn min_max(a: i32, b: i32) -> (i32, i32) {
 }
 
 fn log_status(status_code: i32) -> () {
-    println!("The status is {}", status_code);
+    println!("The status is {status_code}");
 }
 
 fn aufgabe_3 (a: i32, b: i32) {
@@ -41,13 +41,13 @@ fn aufgabe_4(punkte: u32) {
         "hoch"
     };
 
-
+    
     let bonus = {
         match kategorie {
             "niedrig" => 10,
             "mittel" => 25,
             "hoch" => 50,
-            _ => -1,
+            _ => 0,
         }
     };
 
@@ -66,6 +66,22 @@ fn aufgabe_5() {
     println!("Erster Treffer: {treffer}");
 }
 
+fn aufgabe_6 () {
+for i in 1..=15 {
+    match i {
+        n if n % 3 == 0 && n % 5 == 0 => println!("FizzBuzz"),
+        n if n % 3 == 0 => println!("Fizz"),
+        n if n % 5 == 0 => println!("Buzz"),
+        _ => println!("{i}"),
+    }
+}
+    let mut i = 3;
+    while i > 0 {
+        println!("Countdown {i}");
+        i -= 1;
+    }
+}
+
 fn main() {
     println!("{}", aufgabe_1());
     println!("{:?}", aufgabe_2());
@@ -73,4 +89,5 @@ fn main() {
     aufgabe_3(1, 2);
     aufgabe_4(120);
     aufgabe_5();
+    aufgabe_6();
 }
