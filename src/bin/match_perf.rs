@@ -1,53 +1,120 @@
+use crc32fast::hash;
+use mersenne_twister::{MersenneTwister, MT19937_64};
+use rand::{Rng, SeedableRng, random};    
 
 
-enum Event{
-    Ping { seq: u64, priority: u8 },
-    DataChunk { id: u32, payload: String, priority: u8 },
-    Resize { width: u32, height: u32 },
-    Shutdown { reason: String },
+#[derive(Clone)]
+
+enum Event {
+    Ping {
+        seq: u64,
+        priority: u8,
+    },
+    DataChunk {
+        id: u32,
+        payload: Option<String>,
+        priority: u8,
+    },
+    Resize {
+        width: u32,
+        height: u32,
+    },
+    Shutdown {
+        reason: Option<String>,
+    },
 }
 
 
-let mut score: u64 = 0;
-
-fn process_event(event: &Event)
+fn consume_string(string: String) -> u64
 {
-        match event {
-            Event::Ping{seq, priority} => {
-                if priority > 5 {
-                    score += 2*seq;
-                } else {
-                    score += 2*seq;
-                }
-                    
-            },
-            Event::DataChunk{id, payload, priority} => {}
-            Event::Resize{width, height} => {}
-            Event::Shutdown{reason} => {}
+    hash(string.into_bytes().as_slice()) as u64
+}
+
+fn process_event(event: & mut Event) -> u64 {
+    match event {
+        Event::Ping { seq, priority } => {
+            if *priority > 5 {
+                2 * (*seq)
+            } else {
+                *seq
+            }
         }
-}    
+        Event::DataChunk {
+            id,
+            payload,
+            priority,
+        } if *priority >=3 && payload.is_some() && payload.as_ref().is_some_and(|s| s.len() > 4) => {
+            if let Some(owned_payload) = payload.take() {
+                consume_string(owned_payload) + (*id as u64);
+            }
+            (*id / 2) as u64
+
+        }
+        Event::DataChunk {
+            id,
+            payload,
+            ..
+        } => {
+            payload.as_ref().map_or(0, |p| p.len() as u64 + *id as u64  )
+        }
+        Event::Resize { width, height } if *width == 0 || *height == 0 => {1 as u64}
+        Event::Resize { width, height }  => { ((*width as u64) * (*height
+     as u64)) & 0xFFFF }
+        Event::Shutdown { reason } => {
+            reason.as_ref().map_or(0 as u64, |reason| reason.len() as u64 )
+        }
+        
+    }
+}
 
 fn main() {
-
-    // let mut messwerte: [i32; 6] = [-1; 6];
-    // messwerte[2] = MAX_PUNKTE as i32;
+    let mut score: u64 = 0;
 
     let events: [Event; 6] = [
-        Event::Ping { seq: 4, priority: 5},
-        Event::DataChunk { id: 489302, payload: "payload".to_owned(), priority: 1},
-        Event::Resize { width: 22, height: 43},
-        Event::Shutdown { reason: "Grid Failure!".to_owned() },
-        Event::DataChunk { id: 489302, payload: "payload".to_owned(), priority: 1},
-        Event::Resize { width: 22, height: 43},
-        ];
+        Event::Ping {
+            seq: 4,
+            priority: 5,
+        },
+        Event::DataChunk {
+            id: 489302,
+            payload: Some("payload".to_owned()),
+            priority: 1,
+        },
+        Event::Resize {
+            width: 22,
+            height: 43,
+        },
+        Event::Shutdown {
+            reason: Some("Grid Failure!".to_owned()),
+        },
+        Event::DataChunk {
+            id: 489302,
+            payload: Some("payload".to_owned()),
+            priority: 1,
+        },
+        Event::Resize {
+            width: 22,
+            height: 43,
+        },
+    ];
 
 
-    process_event(&events[0]);
+    let mut events_v: Vec<Event> = Vec::new();
+
+    let mut rng: MersenneTwister = MT19937_64::from_seed(random());
+
+
+//    rng.gen_range(0, 6);
+//    rng.
     
+    for i in 0..6 {
+        events_v.push(events[i].clone());
+    }
+    
+    score += process_event(&mut events_v[0]);
+
     // let mut event: Event;
     // for event in events {
     //     process_event(event);
     // }
-    
 }
-
