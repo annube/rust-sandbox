@@ -10,8 +10,9 @@ anyhow = "1.0"
 threadpool = "1.8.1"
 num_cpus = "1.17.0"
 crc32fast = "1.5.6"
-mersenne_twister = "1.1.1"
+rand_mt = "6.1.0"
 rand = "0.10.5"
+rand_core = "0.10.1"
 # tokio = { version = "1", features = ["full"] }
 
 [dev-dependencies]
