@@ -1,5 +1,4 @@
 use crc32fast::hash;
-use rand::{random};    
 use rand_mt::{Mt64};
 use std::time::Instant;
 
@@ -78,7 +77,7 @@ fn process_event(event: & mut Event) -> u64 {
     }
 }
 
-const NUM_EVENTS: u32 = 100000;
+const NUM_EVENTS: u32 = 1000000;
 
 
 use rand_core::Rng;
@@ -128,7 +127,14 @@ fn main() {
     ];
 
     
-    let mut mt = Mt64::new(random());
+    let mut mt = Mt64::new(0x14_12_1546_u64);
+
+
+    for _ in 0..10 {
+        let test_num = mt.next_u32();
+        println!("{test_num}")
+    }
+
     
     let mut score: u64 = 0;
 
