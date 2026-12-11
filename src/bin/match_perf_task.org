@@ -1,0 +1,64 @@
+#+TITLE: Rust vs. C++ – Performance-Duell: match vs. std::visit #+STARTUP: showall
+
+Deine vier Punkte zeigen sehr klar, dass dir die mentalen Modelle hinter Rusts Typ- und Ownership-System inzwischen gut
+liegen. Hier ist eine kurze Einordnung zu Punkt 1, 3 und 4 – und danach die Übungsaufgabe zu Punkt 2 für deinen
+Performance-Vergleich in Rust und C++.
+
+* Kurzer Check zu deinen Punkten 1, 3 und 4
+
+- *1. Destrukturierung & ~match~:* Genau – in Rust sind Patterns (inklusive Destrukturierung von Structs, Tuples, Enums,
+  Guards und partiellem Move) ein durchgängiges Sprachkonzept (~match~, ~if let~, ~while let~, ~let~-Bindings,
+  Funktionsparameter). In C++ kommt man über ~std::variant~ + ~std::visit~ + überladene Lambdas zwar in ähnliche
+  Richtungen, aber ohne vergleichbare Sprach-Ergonomie und ohne /Partial Move/ aus einem Stack-/Value-Objekt heraus.
+- *3. Keine impliziten Kopien:* Das ist in Rust ein großer Gewinn an Klarheit. Was nicht ~Copy~ ist (wie ~String~, ~Vec~
+  oder Structs mit Heap-Ressourcen), wird bei Zuweisung, Übergabe oder ~match~ /gemoved/ oder /ausgeliehen/ (~&~
+  bzw. ~&mut~) – Kopien geschehen /bewusst/ per ~.clone()~.
+- *4. ~Copy~-Typen vs. C++-PODs:* Der Vergleich passt /ungefähr/, hat aber eine wichtige Nuance: In C++ definiert „POD"
+  (Plain Old Data) u.\ a. Trivialität/Standard-Layout für ABI/C-Kompatibilität. In Rust ist ~Copy~ eine reine
+  Compile-Zeit-Semantik (/"dieser Wert darf beim Move einfach bitweise kopiert werden, ohne dass der Ursprungswert
+  unbrauchbar wird, und hat keinen benutzerdefinierten ~Drop~-Destruktor"/). Ein Typ mit einem ~String~ oder ~Vec~ ist
+  nicht ~Copy~ (weil auf dem Heap ein Besitzerwechsel stattfindet bzw. ~Drop~ den Speicher freigibt), während reine
+  Werttypen/Structs aus ~Copy~-Feldern ~Copy~ sein können.
+
+----
+
+* Übungsaufgabe: Performance-Duell ~match~ vs. ~std::visit~ + ~overloaded~ + Guards + Move
+
+Ziel ist es, einen typischen *Hot-Path* (z.\ B. Event-/Command-/Message-Dispatch) zu bauen, der:
+
+1. mehrere Varianten eines Sum-Types verarbeitet (z.\ B. mit unterschiedlichen Nutzdaten wie numerischen Werten, Flags
+   und einem Heap-Buffer wie ~String~ / ~std::string~),
+2. *zusätzliche Bedingungen* auf Feldern prüft (z.\ B. Schwellwerte, Tags oder bestimmte Kombinationen),
+3. *Teile/Werte per Move* weiterreicht oder konsumiert (und bei anderen Varianten nur per Referenz liest),
+4. in einer großen Schleife (~N~ Iterationen, mit Release-/Optimierungs-Flags wie ~cargo build --release~ bzw. ~-O2~ /
+   ~-O3~) gemessen wird.
+
+** Aufgabenstellung für Rust & C++
+
+Implementiere dieselbe Logik einmal in *Rust* (z.\ B. als eigenes Binary in deiner Sandbox) und einmal in *C++* (z.\
+B. mit ~std::variant~, ~std::visit~ und dem ~overloaded~-Helper):
+
+1. *Datenmodell:* Definiere einen Sum-Type ~Event~ mit mindestens *4 Varianten*, z.\ B.:
+   - ~Ping { seq: u64, priority: u8 }~
+   - ~DataChunk { id: u32, payload: String, priority: u8 }~
+   - ~Resize { width: u32, height: u32 }~
+   - ~Shutdown { reason: String }~
+2. *Verarbeitungslogik (mit Bedingungen + Move/Borrow):* Schreibe eine Funktion, die eine Liste/einen Vektor von
+   ~Event~-Werten (oder eine wiederholt erzeugte/geklonte bzw. im Loop durchlaufene Sequenz) verarbeitet und einen
+   ~u64~-Score/Checksumme zurückgibt (wichtig, damit der Compiler den gesamten Loop nicht einfach wegoptimiert!):
+   - Bei ~Ping~: Zähle ~seq~ auf den Score; wenn ~priority > 5~, addiere zusätzlich ~seq * 2~.
+   - Bei ~DataChunk~: Wenn ~priority >= 3~ und ~payload.len() > 4~, /move/ ~payload~ in einen Verbraucher/Accumulator
+     (z.\ B. addiere ~payload.len() as u64 + id as u64~ und verbrauche den String) – sonst prüfe nur per Referenz/View
+     (~len()~), ohne zu moven.
+   - Bei ~Resize~: Wenn ~width == 0 || height == 0~, addiere ~1~ (Fehler-/Sonderfall), sonst ~((width as u64) * (height
+     as u64)) & 0xFFFF~.
+   - Bei ~Shutdown~: Addiere ~reason.len() as u64 + 100~ und konsumiere ~reason~.
+3. *Benchmark / Messung:*
+   - Baue *beide* Programme mit Optimierungen (~--release~ in Rust; ~-O3~ oder ~-O2~ in C++) und messe die Laufzeit über
+     viele Durchläufe (z.\ B. mehrere Millionen Events).
+   - /Extra-Challenge (optional):/ Schau dir mit ~cargo asm~, ~objdump -d~ oder [[https://godbolt.org][godbolt.org]] an, ob Jump-Tables,
+     Conditional Moves oder Branches erzeugt werden und wie sich ein ~match~ mit Guard (~if ...~) gegenüber
+     verschachtelten ~if~s im generierten Code verhält.
+
+Viel Spaß beim Bauen und Messen! Wenn du möchtest, kannst du danach deine beiden Implementierungen und Messergebnisse
+zeigen – dann schauen wir gemeinsam auf Details oder mögliche Stolpersteine bei der Messung.
