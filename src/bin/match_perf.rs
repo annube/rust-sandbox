@@ -1,6 +1,7 @@
 use crc32fast::hash;
 use rand::{random};    
 use rand_mt::{Mt64};
+use std::time::Instant;
 
 #[derive(Clone)]
 
@@ -130,12 +131,18 @@ fn main() {
     let mut mt = Mt64::new(random());
     
     let mut score: u64 = 0;
+
+
+    let start = Instant::now();
     
     for _ in 0..NUM_EVENTS {
         let mut event = events[next_idx(&mut mt, events.len())].clone();
         score += process_event(&mut  event);
     }
 
+    let elapsed = start.elapsed();
+
     println!("final score: {score}");
-    
+    println!("elapsed time: {:?} ({} ns)", elapsed, elapsed.as_nanos());
+
 }
